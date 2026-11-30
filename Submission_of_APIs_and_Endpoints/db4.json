@@ -1,0 +1,24 @@
+{
+  "users": [
+    { "id": 1, "name": "Alice Johnson", "email": "alice@corp.org", "tier": "Enterprise" },
+    { "id": 2, "name": "Bob Builder", "email": "bob@contractor.net", "tier": "Pro" },
+    { "id": 3, "name": "Carol Martinez", "email": "carol@design.io", "tier": "Basic" },
+    { "id": 4, "name": "Daniel White", "email": "daniel@startup.co", "tier": "Enterprise" },
+    { "id": 5, "name": "Eva Green", "email": "eva@greenenergy.com", "tier": "Pro" }
+  ],
+  "orders": [
+    { "id": 101, "userId": 1, "total": 1250.00, "status": "Delivered" },
+    { "id": 102, "userId": 2, "total": 349.99, "status": "Shipped" },
+    { "id": 103, "userId": 3, "total": 89.50, "status": "Processing" },
+    { "id": 104, "userId": 4, "total": 2400.00, "status": "Delivered" },
+    { "id": 105, "userId": 5, "total": 512.25, "status": "Shipped" },
+    { "id": 106, "userId": 1, "total": 199.00, "status": "Delivered" }
+  ],
+  "products": [
+    { "id": 201, "name": "Cloud Storage 1TB", "category": "SaaS", "price": 99.00 },
+    { "id": 202, "name": "Developer License Pro", "category": "Software", "price": 499.00 },
+    { "id": 203, "name": "Security Audit Package", "category": "Services", "price": 1500.00 },
+    { "id": 204, "name": "Database Replication Node", "category": "Infrastructure", "price": 250.00 },
+    { "id": 205, "name": "Continuous Monitoring Agent", "category": "SaaS", "price": 149.00 }
+  ]
+}

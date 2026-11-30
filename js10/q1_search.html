@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Q1: Real-Time Live Search (jQuery AJAX) - Assignment 10</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --secondary: #1d4ed8;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 30px 20px;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .nav-bar {
+      margin-bottom: 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .back-btn {
+      text-decoration: none;
+      color: var(--primary);
+      font-weight: 600;
+    }
+    header {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      margin-bottom: 25px;
+    }
+    header h1 { margin-bottom: 8px; color: #0f172a; }
+    .instructions {
+      color: #64748b;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+    .api-badge {
+      display: inline-block;
+      background: #eff6ff;
+      color: #2563eb;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-family: monospace;
+      margin-top: 8px;
+    }
+
+    /* Search Input Card */
+    .search-card {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      margin-bottom: 25px;
+    }
+    .input-wrapper {
+      position: relative;
+    }
+    .search-input {
+      width: 100%;
+      padding: 14px 45px 14px 18px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 1.05rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .search-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+    .search-spinner {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 22px;
+      border: 3px solid #cbd5e1;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+    @keyframes spin {
+      to { transform: translateY(-50%) rotate(360deg); }
+    }
+
+    /* Products Grid */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 20px;
+    }
+    .product-card {
+      background: white;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .product-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
+    .product-img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      background: #f1f5f9;
+    }
+    .product-info {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .product-category {
+      font-size: 0.75rem;
+      color: #64748b;
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .product-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 10px;
+      flex: 1;
+    }
+    .product-price {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .no-results {
+      background: white;
+      border-radius: 12px;
+      padding: 40px;
+      text-align: center;
+      color: #64748b;
+      font-size: 1.1rem;
+      font-weight: 600;
+      display: none;
+      grid-column: 1 / -1;
+      border: 1px dashed #cbd5e1;
+    }
+    .status-note {
+      font-size: 0.85rem;
+      color: #64748b;
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="nav-bar">
+      <a href="index.html" class="back-btn">&larr; Back to Assignment 10 Index</a>
+      <span>REST APIs & JSON Server</span>
+    </div>
+
+    <header>
+      <h1>Question 1: Real-Time Live Search (jQuery AJAX)</h1>
+      <p class="instructions">
+        Live search query <code>GET /products?q=value</code>. Updates instantly on user keystroke, shows loading indicator, and displays "No products found" when query returns no matches.
+      </p>
+      <div class="api-badge">Endpoint: http://localhost:3001/products?q={query} (db1.json)</div>
+    </header>
+
+    <div class="search-card">
+      <div class="input-wrapper">
+        <input type="text" id="productSearchInput" class="search-input" placeholder="Search products by name, category, or keyword (e.g. Headphones, MacBook, Keyboard)...">
+        <div id="searchSpinner" class="search-spinner"></div>
+      </div>
+      <div class="status-note">
+        <span id="resultsCount">Showing all products</span>
+        <span id="activePortNotice">JSON Server: Port 3001</span>
+      </div>
+    </div>
+
+    <div id="productsGrid" class="products-grid">
+      <!-- Dynamically populated via jQuery AJAX -->
+    </div>
+
+    <div id="noResults" class="no-results">
+      🔍 No products found. Try a different search query!
+    </div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="q1_search.js"></script>
+</body>
+</html>

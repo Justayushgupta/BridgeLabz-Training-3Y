@@ -1,0 +1,60 @@
+{
+  "timetable": [
+    {
+      "id": 1,
+      "day": "Monday",
+      "subject": "Data Structures & Algorithms",
+      "faculty": "Dr. Alan Turing",
+      "time": "09:00 AM - 10:30 AM",
+      "room": "CS-101"
+    },
+    {
+      "id": 2,
+      "day": "Monday",
+      "subject": "Database Management Systems",
+      "faculty": "Prof. Edgar Codd",
+      "time": "11:00 AM - 12:30 PM",
+      "room": "CS-204"
+    },
+    {
+      "id": 3,
+      "day": "Tuesday",
+      "subject": "Computer Networks & Security",
+      "faculty": "Dr. Vint Cerf",
+      "time": "10:00 AM - 11:30 AM",
+      "room": "NET-301"
+    },
+    {
+      "id": 4,
+      "day": "Wednesday",
+      "subject": "Operating Systems & Kernel Architecture",
+      "faculty": "Prof. Linus Torvalds",
+      "time": "09:00 AM - 10:30 AM",
+      "room": "OS-102"
+    },
+    {
+      "id": 5,
+      "day": "Wednesday",
+      "subject": "Cloud Computing & Distributed Systems",
+      "faculty": "Dr. Werner Vogels",
+      "time": "02:00 PM - 03:30 PM",
+      "room": "CLOUD-405"
+    },
+    {
+      "id": 6,
+      "day": "Thursday",
+      "subject": "Artificial Intelligence & Machine Learning",
+      "faculty": "Dr. Geoffrey Hinton",
+      "time": "11:00 AM - 12:30 PM",
+      "room": "AI-502"
+    },
+    {
+      "id": 7,
+      "day": "Friday",
+      "subject": "Web Architectures & Full-Stack Development",
+      "faculty": "Prof. Tim Berners-Lee",
+      "time": "10:00 AM - 11:30 AM",
+      "room": "WEB-201"
+    }
+  ]
+}

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Q2: Employee Status Dashboard (XMLHttpRequest + PATCH) - Assignment 10</title>
+  <style>
+    :root {
+      --primary: #4361ee;
+      --secondary: #3f37c9;
+      --success: #10b981;
+      --danger: #ef4444;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 30px 20px;
+    }
+    .container {
+      max-width: 950px;
+      margin: 0 auto;
+    }
+    .nav-bar {
+      margin-bottom: 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .back-btn {
+      text-decoration: none;
+      color: var(--primary);
+      font-weight: 600;
+    }
+    header {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      margin-bottom: 25px;
+    }
+    header h1 { margin-bottom: 8px; color: #0f172a; }
+    .instructions {
+      color: #64748b;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+    .api-badge {
+      display: inline-block;
+      background: #eff6ff;
+      color: #2563eb;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-family: monospace;
+      margin-top: 8px;
+    }
+
+    /* Table Dashboard Card */
+    .dashboard-card {
+      background: white;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+      overflow: hidden;
+    }
+    .dashboard-header {
+      padding: 18px 24px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .dashboard-header h2 { font-size: 1.15rem; color: #0f172a; }
+
+    .employee-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    .employee-table th {
+      background: #f1f5f9;
+      padding: 14px 20px;
+      font-size: 0.85rem;
+      color: #475569;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--border);
+    }
+    .employee-table td {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+    .employee-table tr:hover {
+      background: #f8fafc;
+    }
+
+    /* Badges */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+    .badge-active {
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+    }
+    .badge-inactive {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    /* Toggle Switch Button */
+    .btn-toggle {
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+    .btn-deactivate {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+    .btn-deactivate:hover {
+      background: #fecaca;
+    }
+    .btn-activate {
+      background: #dcfce7;
+      color: #16a34a;
+    }
+    .btn-activate:hover {
+      background: #bbf7d0;
+    }
+
+    /* Toast Notification Banner */
+    .toast-banner {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      padding: 14px 20px;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: none;
+      z-index: 1000;
+      animation: slideIn 0.3s ease;
+    }
+    .toast-success { background: #065f46; color: white; }
+    .toast-error { background: #991b1b; color: white; }
+    @keyframes slideIn {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="nav-bar">
+      <a href="index.html" class="back-btn">&larr; Back to Assignment 10 Index</a>
+      <span>REST APIs & JSON Server</span>
+    </div>
+
+    <header>
+      <h1>Question 2: Employee Status Dashboard (XMLHttpRequest + PATCH)</h1>
+      <p class="instructions">
+        Loads employee records using vanilla <code>XMLHttpRequest</code>. When status is toggled, an optimistic UI update takes effect immediately and an <code>XHR PATCH</code> request is dispatched. If the request fails, the UI reverts and alerts the user.
+      </p>
+      <div class="api-badge">Endpoint: http://localhost:3002/employees/{id} (db2.json)</div>
+    </header>
+
+    <div class="dashboard-card">
+      <div class="dashboard-header">
+        <h2>Personnel Roster</h2>
+        <button id="btnReloadRoster" style="padding: 6px 14px; background: white; border: 1px solid #cbd5e1; border-radius: 6px; cursor: pointer; font-weight: 600;">🔄 Reload via XHR</button>
+      </div>
+
+      <table class="employee-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Employee Name</th>
+            <th>Department</th>
+            <th>Role</th>
+            <th>Current Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="employeeTableBody">
+          <!-- Loaded dynamically via XMLHttpRequest -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toastBanner" class="toast-banner"></div>
+  </div>
+
+  <script src="q2_employee.js"></script>
+</body>
+</html>

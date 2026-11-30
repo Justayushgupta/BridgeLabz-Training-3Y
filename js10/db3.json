@@ -1,0 +1,40 @@
+{
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Configure production OAuth 2.0 and JWT authentication flow",
+      "priority": "High",
+      "completed": false
+    },
+    {
+      "id": 2,
+      "title": "Refactor database query indexes for product catalog search",
+      "priority": "High",
+      "completed": true
+    },
+    {
+      "id": 3,
+      "title": "Design responsive navigation drawer for mobile viewport",
+      "priority": "Medium",
+      "completed": false
+    },
+    {
+      "id": 4,
+      "title": "Write unit tests for checkout pricing calculation service",
+      "priority": "Medium",
+      "completed": true
+    },
+    {
+      "id": 5,
+      "title": "Update API documentation on developer portal",
+      "priority": "Low",
+      "completed": false
+    },
+    {
+      "id": 6,
+      "title": "Review accessibility and color contrast compliance",
+      "priority": "Low",
+      "completed": true
+    }
+  ]
+}

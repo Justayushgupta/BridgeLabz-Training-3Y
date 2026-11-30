@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assignment 10: REST APIs & Endpoints - Solutions Portal</title>
+  <style>
+    :root {
+      --primary: #4361ee;
+      --secondary: #3f37c9;
+      --accent: #4895ef;
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 40px 20px;
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 1050px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+      padding-bottom: 30px;
+      border-bottom: 1px solid var(--border);
+    }
+    header h1 {
+      font-size: 2.3rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #60a5fa, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    header p {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(96, 165, 250, 0.15);
+      color: #60a5fa;
+      border: 1px solid rgba(96, 165, 250, 0.3);
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 15px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 25px;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: #34d399;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    }
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .card-num {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #34d399;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .port-pill {
+      font-size: 0.75rem;
+      font-family: monospace;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #60a5fa;
+      border: 1px solid #334155;
+    }
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+    .card-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+      flex: 1;
+    }
+    .tech-stack {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .tech-tag {
+      background: #0f172a;
+      color: #94a3b8;
+      border: 1px solid #334155;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-family: monospace;
+    }
+    .btn-launch {
+      display: inline-block;
+      text-align: center;
+      background: #2563eb;
+      color: white;
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: background 0.2s;
+    }
+    .btn-launch:hover { background: #1d4ed8; }
+    footer {
+      text-align: center;
+      margin-top: 50px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+      padding-top: 25px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge">BridgeLabz Training • Assignment 10</span>
+      <h1>REST APIs & Endpoints Portal</h1>
+      <p>Interactive web interfaces communicating with distinct JSON Server databases across ports 3001 through 3006 using jQuery AJAX, XMLHttpRequest, Fetch, Promise.all, and Axios.</p>
+    </header>
+
+    <div class="grid">
+      <!-- Q1 -->
+      <div class="card">
+        <div class="card-meta">
+          <span class="card-num">Question 1</span>
+          <span class="port-pill">Port 3001 • db1.json</span>
+        </div>
+        <h2 class="card-title">Real-Time Live Search</h2>
+        <p class="card-desc">Instant product search with jQuery AJAX querying <code>/products?q=value</code>, loading indicator animation, and "No products found" empty state.</p>
+        <div class="tech-stack">
+          <span class="tech-tag">jQuery AJAX</span>
+          <span class="tech-tag">GET ?q=val</span>
+          <span class="tech-tag">Live Filter</span>
+        </div>
+        <a href="q1_search.html" class="btn-launch">Launch Q1 Search &rarr;</a>
+      </div>
+
+      <!-- Q2 -->
+      <div class="card">
+        <div class="card-meta">
+          <span class="card-num">Question 2</span>
+          <span class="port-pill">Port 3002 • db2.json</span>
+        </div>
+        <h2 class="card-title">Employee Status Dashboard</h2>
+        <p class="card-desc">Personnel roster powered by native XMLHttpRequest. Features optimistic status updates with automated UI rollback on network or server failure.</p>
+        <div class="tech-stack">
+          <span class="tech-tag">XMLHttpRequest</span>
+          <span class="tech-tag">PATCH /employees</span>
+          <span class="tech-tag">Optimistic UI</span>
+        </div>
+        <a href="q2_employee.html" class="btn-launch">Launch Q2 Dashboard &rarr;</a>
+      </div>
+
+      <!-- Q3 -->
+      <div class="card">
+        <div class="card-meta">
+          <span class="card-num">Question 3</span>
+          <span class="port-pill">Port 3003 • db3.json</span>
+        </div>
+        <h2 class="card-title">Task Manager With Filters</h2>
+        <p class="card-desc">Filterable task board using jQuery AJAX with query parameters (Low, Medium, High, Completed) and instant checkbox PATCH updates.</p>
+        <div class="tech-stack">
+          <span class="tech-tag">jQuery AJAX</span>
+          <span class="tech-tag">Query Params</span>
+          <span class="tech-tag">PATCH /tasks</span>
+        </div>
+        <a href="q3_tasks.html" class="btn-launch">Launch Q3 Tasks &rarr;</a>
+      </div>
+
+      <!-- Q4 -->
+      <div class="card">
+        <div class="card-meta">
+          <span class="card-num">Question 4</span>
+          <span class="port-pill">Port 3004 • db4.json</span>
+        </div>
+        <h2 class="card-title">Multi-API Dashboard</h2>
+        <p class="card-desc">Simultaneous loading of /users, /orders, and /products using Fetch + Promise.all, shimmer skeleton loaders, and partial failure banner alerts.</p>
+        <div class="tech-stack">
+          <span class="tech-tag">Fetch API</span>
+          <span class="tech-tag">Promise.all</span>
+          <span class="tech-tag">Skeleton UI</span>
+        </div>
+        <a href="q4_dashboard.html" class="btn-launch">Launch Q4 Dashboard &rarr;</a>
+      </div>
+
+      <!-- Q5 -->
+      <div class="card">
+        <div class="card-meta">
+          <span class="card-num">Question 5</span>
+          <span class="port-pill">Port 3005 • db5.json</span>
+        </div>
+        <h2 class="card-title">College Timetable Viewer</h2>
+        <p class="card-desc">Weekday dropdown timetable reader querying <code>/timetable?day={day}</code> via Fetch. Shows subject, faculty, time, and "No classes today" message.</p>
+        <div class="tech-stack">
+          <span class="tech-tag">Fetch API</span>
+          <span class="tech-tag">GET ?day=...</span>
+          <span class="tech-tag">Empty Fallback</span>
+        </div>
+        <a href="q5_timetable.html" class="btn-launch">Launch Q5 Timetable &rarr;</a>
+      </div>
+
+      <!-- Q6 -->
+      <div class="card">
+        <div class="card-meta">
+          <span class="card-num">Question 6</span>
+          <span class="port-pill">Port 3006 • db6.json</span>
+        </div>
+        <h2 class="card-title">User Registration Check</h2>
+        <p class="card-desc">Client account registration powered by Axios. Runs pre-flight Axios GET check for duplicate emails before executing Axios POST creation.</p>
+        <div class="tech-stack">
+          <span class="tech-tag">Axios GET</span>
+          <span class="tech-tag">Axios POST</span>
+          <span class="tech-tag">Duplicate Check</span>
+        </div>
+        <a href="q6_register.html" class="btn-launch">Launch Q6 Register &rarr;</a>
+      </div>
+    </div>
+
+    <footer>
+      <p>BridgeLabz Training 3Y • Assignment 10: Submission of APIs and Endpoints</p>
+    </footer>
+  </div>
+</body>
+</html>

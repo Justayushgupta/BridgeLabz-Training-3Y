@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Q3: Task Manager With Filters (jQuery AJAX + Query Params) - Assignment 10</title>
+  <style>
+    :root {
+      --primary: #4361ee;
+      --secondary: #3f37c9;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 30px 20px;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .nav-bar {
+      margin-bottom: 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .back-btn {
+      text-decoration: none;
+      color: var(--primary);
+      font-weight: 600;
+    }
+    header {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      margin-bottom: 25px;
+    }
+    header h1 { margin-bottom: 8px; color: #0f172a; }
+    .instructions {
+      color: #64748b;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+    .api-badge {
+      display: inline-block;
+      background: #eff6ff;
+      color: #2563eb;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-family: monospace;
+      margin-top: 8px;
+    }
+
+    /* Filters Card */
+    .filter-card {
+      background: white;
+      padding: 18px 24px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      margin-bottom: 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .filter-label {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #334155;
+    }
+    .select-input {
+      padding: 10px 16px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: white;
+      cursor: pointer;
+      min-width: 200px;
+    }
+    .select-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .filter-info {
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+
+    /* Tasks List */
+    .tasks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .task-item {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+      transition: all 0.2s ease;
+    }
+    .task-item:hover {
+      border-color: #cbd5e1;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+    .task-item.completed {
+      background: #f8fafc;
+      opacity: 0.8;
+    }
+    .task-item.completed .task-title {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+    .task-checkbox {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .task-content {
+      flex: 1;
+    }
+    .task-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #0f172a;
+      margin-bottom: 4px;
+      transition: color 0.2s;
+    }
+    .priority-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 14px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .priority-High { background: #fee2e2; color: #dc2626; }
+    .priority-Medium { background: #fef3c7; color: #d97706; }
+    .priority-Low { background: #e0f2fe; color: #0284c7; }
+
+    .no-tasks {
+      background: white;
+      padding: 40px;
+      border-radius: 12px;
+      text-align: center;
+      color: #64748b;
+      font-size: 1.05rem;
+      border: 1px dashed #cbd5e1;
+      display: none;
+    }
+    .toast-alert {
+      margin-top: 15px;
+      padding: 12px 18px;
+      background: #ecfdf5;
+      color: #065f46;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="nav-bar">
+      <a href="index.html" class="back-btn">&larr; Back to Assignment 10 Index</a>
+      <span>REST APIs & JSON Server</span>
+    </div>
+
+    <header>
+      <h1>Question 3: Task Manager With Filters (jQuery AJAX + Query Params)</h1>
+      <p class="instructions">
+        Fetches tasks with <code>GET /tasks</code> using jQuery AJAX. Sorting/filtering dropdown dynamically appends query parameters (e.g. <code>?priority=High</code> or <code>?completed=true</code>) to reload data. Clicking the checkbox sends an async <code>PATCH</code> request to toggle completion status.
+      </p>
+      <div class="api-badge">Endpoint: http://localhost:3003/tasks (db3.json)</div>
+    </header>
+
+    <div class="filter-card">
+      <div class="filter-group">
+        <label for="filterSelect" class="filter-label">Filter Tasks By:</label>
+        <select id="filterSelect" class="select-input">
+          <option value="all">All Tasks</option>
+          <option value="priority=Low">Low Priority (?priority=Low)</option>
+          <option value="priority=Medium">Medium Priority (?priority=Medium)</option>
+          <option value="priority=High">High Priority (?priority=High)</option>
+          <option value="completed=true">Completed (?completed=true)</option>
+          <option value="completed=false">Incomplete (?completed=false)</option>
+        </select>
+      </div>
+      <div class="filter-info">
+        <span id="activeFilterDisplay">Query: /tasks</span>
+      </div>
+    </div>
+
+    <div id="tasksList" class="tasks-list">
+      <!-- Populated via jQuery AJAX -->
+    </div>
+
+    <div id="noTasksMsg" class="no-tasks">
+      📋 No tasks found matching the selected filter criteria.
+    </div>
+
+    <div id="taskToast" class="toast-alert"></div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="q3_tasks.js"></script>
+</body>
+</html>

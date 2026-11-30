@@ -1,0 +1,18 @@
+{
+  "name": "submission-of-apis-and-endpoints",
+  "version": "1.0.0",
+  "description": "BridgeLabz Assignment 10 - REST APIs and Endpoints with JSON Server",
+  "scripts": {
+    "server:1": "json-server --watch db1.json --port 3001",
+    "server:2": "json-server --watch db2.json --port 3002",
+    "server:3": "json-server --watch db3.json --port 3003",
+    "server:4": "json-server --watch db4.json --port 3004",
+    "server:5": "json-server --watch db5.json --port 3005",
+    "server:6": "json-server --watch db6.json --port 3006",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "axios": "^1.7.9",
+    "json-server": "^0.17.4"
+  }
+}

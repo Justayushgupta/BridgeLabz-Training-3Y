@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Q6: User Registration With Duplicate Check (Axios + GET + POST) - Assignment 10</title>
+  <style>
+    :root {
+      --primary: #4361ee;
+      --secondary: #3f37c9;
+      --success: #10b981;
+      --danger: #ef4444;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 30px 20px;
+    }
+    .container {
+      max-width: 950px;
+      margin: 0 auto;
+    }
+    .nav-bar {
+      margin-bottom: 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .back-btn {
+      text-decoration: none;
+      color: var(--primary);
+      font-weight: 600;
+    }
+    header {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      margin-bottom: 25px;
+    }
+    header h1 { margin-bottom: 8px; color: #0f172a; }
+    .instructions {
+      color: #64748b;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+    .api-badge {
+      display: inline-block;
+      background: #eff6ff;
+      color: #2563eb;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-family: monospace;
+      margin-top: 8px;
+    }
+
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 25px;
+    }
+    @media (max-width: 800px) {
+      .grid-layout { grid-template-columns: 1fr; }
+    }
+
+    /* Form Card */
+    .form-card {
+      background: white;
+      padding: 26px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+    }
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f1f5f9;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    .form-input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      transition: border-color 0.2s;
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .btn-submit {
+      width: 100%;
+      background: var(--primary);
+      color: white;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 10px;
+    }
+    .btn-submit:hover { background: var(--secondary); }
+
+    /* Messages */
+    .status-alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-top: 15px;
+      display: none;
+    }
+    .alert-error {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+    .alert-success {
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+    }
+
+    /* Registered Users List */
+    .roster-card {
+      background: white;
+      padding: 26px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+      display: flex;
+      flex-direction: column;
+    }
+    .users-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 380px;
+      overflow-y: auto;
+    }
+    .user-pill {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .user-pill h4 { font-size: 0.95rem; color: #0f172a; margin-bottom: 2px; }
+    .user-pill p { font-size: 0.8rem; color: #64748b; }
+    .role-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: #eff6ff;
+      color: #2563eb;
+      padding: 3px 8px;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="nav-bar">
+      <a href="index.html" class="back-btn">&larr; Back to Assignment 10 Index</a>
+      <span>REST APIs & JSON Server</span>
+    </div>
+
+    <header>
+      <h1>Question 6: User Registration With Duplicate Check (Axios + GET + POST)</h1>
+      <p class="instructions">
+        Before submitting, the form sends an <code>Axios GET /users?email={email}</code> request. If the email exists, it halts and reports "Email already registered." Otherwise, it proceeds to dispatch an <code>Axios POST /users</code> request to save the new user record.
+      </p>
+      <div class="api-badge">Endpoint: http://localhost:3006/users (db6.json)</div>
+    </header>
+
+    <div class="grid-layout">
+      <!-- Form Card -->
+      <div class="form-card">
+        <h2 class="card-title">New User Registration</h2>
+        <form id="registrationForm" novalidate>
+          <div class="form-group">
+            <label for="userName" class="form-label">Full Name *</label>
+            <input type="text" id="userName" class="form-input" placeholder="e.g. Alex Morgan" required>
+          </div>
+
+          <div class="form-group">
+            <label for="userEmail" class="form-label">Email Address *</label>
+            <input type="email" id="userEmail" class="form-input" placeholder="e.g. alex@gmail.com" required>
+          </div>
+
+          <div class="form-group">
+            <label for="userRole" class="form-label">Role / Department</label>
+            <select id="userRole" class="form-input">
+              <option value="Frontend Developer">Frontend Developer</option>
+              <option value="Backend Developer">Backend Developer</option>
+              <option value="DevOps Engineer">DevOps Engineer</option>
+              <option value="Product Designer">Product Designer</option>
+              <option value="Security Specialist">Security Specialist</option>
+            </select>
+          </div>
+
+          <button type="submit" id="btnRegister" class="btn-submit">Register via Axios</button>
+        </form>
+
+        <div id="statusAlert" class="status-alert"></div>
+      </div>
+
+      <!-- Users Feed -->
+      <div class="roster-card">
+        <h2 class="card-title">Registered Accounts Database (<span id="userTotal">5</span>)</h2>
+        <div id="usersFeed" class="users-feed">
+          <!-- Populated via Axios GET -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Axios CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script src="q6_register.js"></script>
+</body>
+</html>

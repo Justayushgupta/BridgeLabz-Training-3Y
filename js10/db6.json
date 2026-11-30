@@ -1,0 +1,39 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "Alice Johnson",
+      "email": "alice@gmail.com",
+      "role": "Developer",
+      "createdAt": "2026-01-15T08:30:00.000Z"
+    },
+    {
+      "id": 2,
+      "name": "Bob Builder",
+      "email": "bob@gmail.com",
+      "role": "Architect",
+      "createdAt": "2026-02-10T09:15:00.000Z"
+    },
+    {
+      "id": 3,
+      "name": "Charlie Brown",
+      "email": "charlie@gmail.com",
+      "role": "Designer",
+      "createdAt": "2026-03-05T11:45:00.000Z"
+    },
+    {
+      "id": 4,
+      "name": "Diana Prince",
+      "email": "diana@gmail.com",
+      "role": "Product Manager",
+      "createdAt": "2026-04-12T14:20:00.000Z"
+    },
+    {
+      "id": 5,
+      "name": "Evan Wright",
+      "email": "evan@gmail.com",
+      "role": "Security Engineer",
+      "createdAt": "2026-05-18T16:10:00.000Z"
+    }
+  ]
+}

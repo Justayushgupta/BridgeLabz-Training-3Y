@@ -1,0 +1,46 @@
+{
+  "employees": [
+    {
+      "id": 1,
+      "name": "Sarah Jenkins",
+      "department": "Engineering",
+      "role": "Lead Architect",
+      "status": "active"
+    },
+    {
+      "id": 2,
+      "name": "Alex Chen",
+      "department": "DevOps",
+      "role": "Cloud Infrastructure Engineer",
+      "status": "active"
+    },
+    {
+      "id": 3,
+      "name": "Maria Rodriguez",
+      "department": "Design",
+      "role": "Senior UI/UX Designer",
+      "status": "inactive"
+    },
+    {
+      "id": 4,
+      "name": "David Kim",
+      "department": "Product",
+      "role": "Product Manager",
+      "status": "active"
+    },
+    {
+      "id": 5,
+      "name": "Priya Sharma",
+      "department": "Quality Assurance",
+      "role": "Automation Engineer",
+      "status": "inactive"
+    },
+    {
+      "id": 6,
+      "name": "James Wilson",
+      "department": "Security",
+      "role": "Cybersecurity Analyst",
+      "status": "active"
+    }
+  ]
+}

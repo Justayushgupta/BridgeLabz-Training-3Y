@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Q5: College Timetable Viewer (Fetch + Dynamic Rendering) - Assignment 10</title>
+  <style>
+    :root {
+      --primary: #4361ee;
+      --secondary: #3f37c9;
+      --accent: #4895ef;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 30px 20px;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .nav-bar {
+      margin-bottom: 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .back-btn {
+      text-decoration: none;
+      color: var(--primary);
+      font-weight: 600;
+    }
+    header {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      margin-bottom: 25px;
+    }
+    header h1 { margin-bottom: 8px; color: #0f172a; }
+    .instructions {
+      color: #64748b;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+    .api-badge {
+      display: inline-block;
+      background: #eff6ff;
+      color: #2563eb;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-family: monospace;
+      margin-top: 8px;
+    }
+
+    /* Day Picker Card */
+    .selector-card {
+      background: white;
+      padding: 20px 24px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      margin-bottom: 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    .select-label {
+      font-weight: 700;
+      color: #334155;
+      font-size: 1rem;
+    }
+    .select-dropdown {
+      padding: 10px 18px;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #0f172a;
+      background: white;
+      cursor: pointer;
+      min-width: 220px;
+    }
+    .select-dropdown:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    /* Timetable Grid */
+    .timetable-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .class-card {
+      background: white;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 22px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      border-top: 5px solid var(--primary);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .class-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
+    .class-time {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #eff6ff;
+      color: #2563eb;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+    }
+    .class-subject {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+    .class-faculty {
+      font-size: 0.95rem;
+      color: #475569;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .class-room {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      border-top: 1px solid #f1f5f9;
+      padding-top: 10px;
+    }
+
+    /* Empty state */
+    .no-classes-box {
+      background: white;
+      border-radius: 12px;
+      padding: 50px 20px;
+      text-align: center;
+      border: 2px dashed #cbd5e1;
+      grid-column: 1 / -1;
+      display: none;
+    }
+    .no-classes-box h3 {
+      font-size: 1.3rem;
+      color: #475569;
+      margin-bottom: 6px;
+    }
+    .no-classes-box p {
+      color: #94a3b8;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="nav-bar">
+      <a href="index.html" class="back-btn">&larr; Back to Assignment 10 Index</a>
+      <span>REST APIs & JSON Server</span>
+    </div>
+
+    <header>
+      <h1>Question 5: College Timetable Viewer (Fetch + Dynamic Rendering)</h1>
+      <p class="instructions">
+        Select a weekday from the dropdown to dynamically fetch <code>GET /timetable?day={day}</code>. Renders Subject name, Faculty, and Time. If no schedule entries exist for that day, renders "No classes today."
+      </p>
+      <div class="api-badge">Endpoint: http://localhost:3005/timetable?day=Monday (db5.json)</div>
+    </header>
+
+    <div class="selector-card">
+      <label for="daySelect" class="select-label">Select Day of the Week:</label>
+      <select id="daySelect" class="select-dropdown">
+        <option value="Monday" selected>Monday</option>
+        <option value="Tuesday">Tuesday</option>
+        <option value="Wednesday">Wednesday</option>
+        <option value="Thursday">Thursday</option>
+        <option value="Friday">Friday</option>
+        <option value="Saturday">Saturday (Weekend)</option>
+        <option value="Sunday">Sunday (Weekend)</option>
+      </select>
+    </div>
+
+    <div id="timetableGrid" class="timetable-grid">
+      <!-- Dynamically rendered via Fetch API -->
+    </div>
+
+    <div id="noClassesBox" class="no-classes-box">
+      <h3>🎉 No classes today.</h3>
+      <p>Enjoy your free study hours or weekend relaxation!</p>
+    </div>
+  </div>
+
+  <script src="q5_timetable.js"></script>
+</body>
+</html>

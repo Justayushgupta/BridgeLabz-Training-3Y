@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Q6: Event Subscription Panel - jQuery .on() & .off()</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --secondary: #1d4ed8;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 30px 20px;
+    }
+    .container {
+      max-width: 950px;
+      margin: 0 auto;
+    }
+    .nav-bar {
+      margin-bottom: 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .back-btn {
+      text-decoration: none;
+      color: var(--primary);
+      font-weight: 600;
+    }
+    header {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      margin-bottom: 25px;
+    }
+    header h1 { margin-bottom: 8px; color: #0f172a; }
+    .instructions {
+      color: #64748b;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    /* Controls & Add Topic Form */
+    .controls-card {
+      background: white;
+      padding: 20px 24px;
+      border-radius: 12px;
+      margin-bottom: 25px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .input-group {
+      display: flex;
+      gap: 10px;
+    }
+    .input-field {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .input-field:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .btn {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--secondary); }
+    .btn-success { background: var(--success); color: white; }
+    .btn-success:hover { background: #15803d; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-outline { background: #f1f5f9; color: #475569; }
+    .btn-outline:hover { background: #e2e8f0; }
+
+    /* Topic Items */
+    .topics-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 25px;
+    }
+    .topic-card {
+      background: white;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.25s ease;
+    }
+    .topic-card.subscribed {
+      border-color: #22c55e;
+      background: #f0fdf4;
+    }
+    .topic-info h3 {
+      font-size: 1.1rem;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+    .topic-info p {
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-left: 8px;
+    }
+    .badge-sub { background: #dcfce7; color: #15803d; }
+    .badge-unsub { background: #f1f5f9; color: #64748b; }
+
+    .topic-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn-toggle-sub {
+      min-width: 130px;
+    }
+
+    /* Notification Log */
+    .log-container {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+    }
+    .log-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    .log-header h2 { font-size: 1.15rem; color: #0f172a; }
+    .log-feed {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .log-item {
+      padding: 10px 14px;
+      background: white;
+      border-left: 4px solid var(--primary);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      animation: fadeIn 0.3s ease;
+    }
+    .log-item.alert-event { border-left-color: #f59e0b; }
+    .log-item.unsub-event { border-left-color: #ef4444; }
+    .log-item.sub-event { border-left-color: #10b981; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="nav-bar">
+      <a href="index.html" class="back-btn">&larr; Back to Assignment 9 Index</a>
+      <span>JavaScript & jQuery Interactive DOM</span>
+    </div>
+
+    <header>
+      <h1>Question 6: Event Subscription Panel (.on() & .off())</h1>
+      <p class="instructions">
+        <strong>Requirements:</strong> Subscribe enables notifications, Unsubscribe disables; dynamically add topics and attach <code>.on()</code> click handlers; remove subscription detaches <code>.off()</code>; dynamic status messages inserted into the DOM.
+      </p>
+    </header>
+
+    <div class="controls-card">
+      <div class="input-group">
+        <input type="text" id="newTopicInput" class="input-field" placeholder="Enter new notification topic (e.g., DevOps Weekly, Security Alerts)...">
+        <button id="btnAddTopic" class="btn btn-primary">Add Topic (.on())</button>
+      </div>
+
+      <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+        <button id="btnBroadcastTest" class="btn btn-success">🔔 Trigger Broadcast Event to Subscribed Topics</button>
+        <button id="btnSubscribeAll" class="btn btn-outline">Subscribe All</button>
+        <button id="btnUnsubscribeAll" class="btn btn-outline">Unsubscribe All (.off())</button>
+      </div>
+    </div>
+
+    <div id="topicsContainer" class="topics-grid">
+      <!-- Topic 1 -->
+      <div class="topic-card" data-topic-id="1" data-topic-name="Modern Web Development">
+        <div class="topic-info">
+          <h3>Modern Web Development <span class="badge badge-unsub">Unsubscribed</span></h3>
+          <p>Updates on ECMAScript, React, Vue, CSS Grid, and frontend architectural best practices.</p>
+        </div>
+        <div class="topic-actions">
+          <button class="btn btn-toggle-sub btn-outline">Subscribe</button>
+          <button class="btn btn-danger btn-remove-topic">Remove</button>
+        </div>
+      </div>
+
+      <!-- Topic 2 -->
+      <div class="topic-card" data-topic-id="2" data-topic-name="Artificial Intelligence & ML">
+        <div class="topic-info">
+          <h3>Artificial Intelligence & ML <span class="badge badge-unsub">Unsubscribed</span></h3>
+          <p>LLMs, neural networks, PyTorch, computer vision, and agentic systems developments.</p>
+        </div>
+        <div class="topic-actions">
+          <button class="btn btn-toggle-sub btn-outline">Subscribe</button>
+          <button class="btn btn-danger btn-remove-topic">Remove</button>
+        </div>
+      </div>
+
+      <!-- Topic 3 -->
+      <div class="topic-card" data-topic-id="3" data-topic-name="Cloud & DevOps Engineering">
+        <div class="topic-info">
+          <h3>Cloud & DevOps Engineering <span class="badge badge-unsub">Unsubscribed</span></h3>
+          <p>Kubernetes, Docker containers, AWS, CI/CD pipelines, and infrastructure as code.</p>
+        </div>
+        <div class="topic-actions">
+          <button class="btn btn-toggle-sub btn-outline">Subscribe</button>
+          <button class="btn btn-danger btn-remove-topic">Remove</button>
+        </div>
+      </div>
+
+      <!-- Topic 4 -->
+      <div class="topic-card" data-topic-id="4" data-topic-name="Cybersecurity & Network Defense">
+        <div class="topic-info">
+          <h3>Cybersecurity & Network Defense <span class="badge badge-unsub">Unsubscribed</span></h3>
+          <p>Penetration testing, zero-trust architectures, vulnerability disclosures, and hardening.</p>
+        </div>
+        <div class="topic-actions">
+          <button class="btn btn-toggle-sub btn-outline">Subscribe</button>
+          <button class="btn btn-danger btn-remove-topic">Remove</button>
+        </div>
+      </div>
+
+      <!-- Topic 5 -->
+      <div class="topic-card" data-topic-id="5" data-topic-name="Mobile App Ecosystem">
+        <div class="topic-info">
+          <h3>Mobile App Ecosystem <span class="badge badge-unsub">Unsubscribed</span></h3>
+          <p>Flutter, React Native, iOS Swift, Android Kotlin, and cross-platform mobile frameworks.</p>
+        </div>
+        <div class="topic-actions">
+          <button class="btn btn-toggle-sub btn-outline">Subscribe</button>
+          <button class="btn btn-danger btn-remove-topic">Remove</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dynamic Notification Log -->
+    <div class="log-container">
+      <div class="log-header">
+        <h2>Live Event & Subscription Activity Log</h2>
+        <button id="btnClearLog" class="btn btn-outline" style="padding: 4px 10px; font-size: 0.8rem;">Clear Log</button>
+      </div>
+      <div id="logFeed" class="log-feed">
+        <div class="log-item">Ready. Click "Subscribe" on any topic to attach event listeners with .on().</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="q6_subscription.js"></script>
+</body>
+</html>

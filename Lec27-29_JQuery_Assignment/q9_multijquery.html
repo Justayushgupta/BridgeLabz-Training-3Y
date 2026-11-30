@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Q9: Multi-jQuery Support Widget - noConflict()</title>
+  <style>
+    :root {
+      --primary: #4361ee;
+      --secondary: #3f37c9;
+      --v1-color: #d97706;
+      --v2-color: #059669;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 30px 20px;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .nav-bar {
+      margin-bottom: 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .back-btn {
+      text-decoration: none;
+      color: var(--primary);
+      font-weight: 600;
+    }
+    header {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      margin-bottom: 25px;
+    }
+    header h1 { margin-bottom: 8px; color: #0f172a; }
+    .instructions {
+      color: #64748b;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    /* Version Banner */
+    .version-badges {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+    }
+    .v-badge {
+      flex: 1;
+      min-width: 280px;
+      background: white;
+      padding: 16px 20px;
+      border-radius: 10px;
+      border-left: 5px solid;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .v-badge.v1 { border-color: var(--v1-color); }
+    .v-badge.v2 { border-color: var(--v2-color); }
+    .v-badge h3 { font-size: 1.05rem; margin-bottom: 4px; }
+    .v-badge p { font-size: 0.85rem; color: #64748b; }
+
+    /* Widgets Grid */
+    .widgets-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 25px;
+    }
+    @media (max-width: 800px) {
+      .widgets-container { grid-template-columns: 1fr; }
+    }
+    .widget-box {
+      background: white;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 22px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+      display: flex;
+      flex-direction: column;
+    }
+    .widget-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f1f5f9;
+    }
+    .widget-header h2 { font-size: 1.2rem; color: #0f172a; }
+    .pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      color: white;
+    }
+    .pill-v1 { background: var(--v1-color); }
+    .pill-v2 { background: var(--v2-color); }
+
+    /* Carousel Widget (Powered by jQuery V1) */
+    .carousel-widget {
+      position: relative;
+      background: #0f172a;
+      border-radius: 10px;
+      overflow: hidden;
+      min-height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      padding: 25px;
+      text-align: center;
+      margin-bottom: 15px;
+    }
+    .v1-slide {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .v1-slide.active { display: flex; }
+    .carousel-controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 10px;
+    }
+    .btn {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+    .btn-v1 { background: var(--v1-color); color: white; }
+    .btn-v1:hover { background: #b45309; }
+    .btn-v2 { background: var(--v2-color); color: white; }
+    .btn-v2:hover { background: #047857; }
+    .btn-outline { background: #f1f5f9; color: #475569; }
+
+    /* Active Highlight Demo */
+    .highlight-target {
+      padding: 12px;
+      border: 2px dashed #cbd5e1;
+      border-radius: 8px;
+      margin-top: 12px;
+      text-align: center;
+      transition: all 0.3s;
+    }
+    .highlight-target.active-v1 {
+      border-color: var(--v1-color);
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 700;
+    }
+
+    /* Modal & Tooltip Widget (Powered by jQuery V2) */
+    .modal-preview-box {
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      justify-content: center;
+      align-items: center;
+      border: 1px dashed #cbd5e1;
+    }
+    .tooltip-btn {
+      position: relative;
+      background: #3b82f6;
+      color: white;
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      border: none;
+      font-weight: 600;
+    }
+    .custom-tooltip {
+      position: absolute;
+      bottom: 125%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      white-space: nowrap;
+      display: none;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      z-index: 20;
+    }
+    .custom-tooltip::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      margin-left: -5px;
+      border-width: 5px;
+      border-style: solid;
+      border-color: #0f172a transparent transparent transparent;
+    }
+
+    /* Modal Overlay */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      backdrop-filter: blur(2px);
+    }
+    .modal-card {
+      background: white;
+      border-radius: 12px;
+      padding: 28px;
+      max-width: 450px;
+      width: 90%;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    .modal-card h3 { margin-bottom: 10px; color: #0f172a; }
+    .modal-card p { color: #64748b; line-height: 1.5; margin-bottom: 20px; font-size: 0.95rem; }
+  </style>
+
+  <!-- Step 1: Load First jQuery Version (v2.2.4) -->
+  <script src="https://code.jquery.com/jquery-2.2.4.min.js"></script>
+  <script>
+    // Release jQuery global namespace and assign to $jqV1
+    var $jqV1 = jQuery.noConflict(true);
+  </script>
+
+  <!-- Step 2: Load Second jQuery Version (v3.7.1) -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script>
+    // Release jQuery global namespace and assign to $jqV2
+    var $jqV2 = jQuery.noConflict(true);
+  </script>
+</head>
+<body>
+  <div class="container">
+    <div class="nav-bar">
+      <a href="index.html" class="back-btn">&larr; Back to Assignment 9 Index</a>
+      <span>JavaScript & jQuery Interactive DOM</span>
+    </div>
+
+    <header>
+      <h1>Question 9: Multi-jQuery Support Widget</h1>
+      <p class="instructions">
+        <strong>Requirements:</strong> Two jQuery versions loaded simultaneously. Version 1 handles carousel rotation and active widget highlighting; Version 2 manages modal popups and tooltips; coordinated using <code>jQuery.noConflict(true)</code>.
+      </p>
+    </header>
+
+    <div class="version-badges">
+      <div class="v-badge v1">
+        <h3>jQuery Version 1 (<span id="v1Label">Loading...</span>)</h3>
+        <p>Manages Left Widget: Carousel slide transitions, auto-rotation, and widget highlight states.</p>
+      </div>
+      <div class="v-badge v2">
+        <h3>jQuery Version 2 (<span id="v2Label">Loading...</span>)</h3>
+        <p>Manages Right Widget: Dynamic popup modal animations and interactive hover tooltips.</p>
+      </div>
+    </div>
+
+    <div class="widgets-container">
+      <!-- Widget 1: Carousel & Highlighter (jQuery v1) -->
+      <div class="widget-box" id="widgetV1Box">
+        <div class="widget-header">
+          <h2>Carousel & Highlight</h2>
+          <span class="pill pill-v1" id="v1Badge">jQuery v1</span>
+        </div>
+
+        <div class="carousel-widget" id="v1Carousel">
+          <div class="v1-slide active" data-idx="0">
+            <h3>Slide 1: Legacy Compatibility</h3>
+            <p>Seamless execution through isolated jQuery 2.2.4 instance.</p>
+          </div>
+          <div class="v1-slide" data-idx="1">
+            <h3>Slide 2: Smooth Rotation</h3>
+            <p>Powered by jQuery v1 fade animations without polluting globals.</p>
+          </div>
+          <div class="v1-slide" data-idx="2">
+            <h3>Slide 3: Enterprise Resilience</h3>
+            <p>Multi-version co-existence in enterprise architectures.</p>
+          </div>
+        </div>
+
+        <div class="carousel-controls">
+          <button id="btnV1Prev" class="btn btn-v1">&larr; Prev</button>
+          <button id="btnV1Next" class="btn btn-v1">Next &rarr;</button>
+          <button id="btnV1ToggleHighlight" class="btn btn-outline">Toggle Highlight (.active-v1)</button>
+        </div>
+
+        <div id="v1HighlightBox" class="highlight-target">
+          Widget Active Highlight Target Area
+        </div>
+      </div>
+
+      <!-- Widget 2: Modal & Tooltip (jQuery v2) -->
+      <div class="widget-box" id="widgetV2Box">
+        <div class="widget-header">
+          <h2>Modal Popup & Tooltip</h2>
+          <span class="pill pill-v2" id="v2Badge">jQuery v2</span>
+        </div>
+
+        <div class="modal-preview-box">
+          <p style="color: #64748b; font-size: 0.9rem; text-align: center;">
+            Hover over the button below to inspect the dynamic tooltip, or click to open the modal dialog.
+          </p>
+
+          <button id="btnOpenModal" class="btn btn-v2" style="padding: 10px 20px; font-size: 1rem;">
+            Open Modal Popup
+          </button>
+
+          <button id="btnTooltipDemo" class="tooltip-btn">
+            Hover for Tooltip
+            <span id="tooltipEl" class="custom-tooltip">jQuery 3.7.1 Tooltip!</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Popup managed by jQuery v2 -->
+    <div id="modalOverlay" class="modal-overlay">
+      <div class="modal-card">
+        <h3>jQuery v2 Modal Dialog</h3>
+        <p>This dialog was rendered, animated, and controlled entirely by jQuery version 2 via <code>$jqV2.fadeIn()</code> and <code>$jqV2.fadeOut()</code> without interfering with jQuery version 1.</p>
+        <button id="btnCloseModal" class="btn btn-v2">Close Modal</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="q9_multijquery.js"></script>
+</body>
+</html>

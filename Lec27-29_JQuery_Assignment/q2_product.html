@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Q2: Product Highlight Feature - jQuery</title>
+  <style>
+    :root {
+      --primary: #4361ee;
+      --secondary: #3f37c9;
+      --accent: #f72585;
+      --success: #4cc9f0;
+      --warning: #f8961e;
+      --danger: #e63946;
+      --bg: #f8f9fa;
+      --card-bg: #ffffff;
+      --text: #2b2d42;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 30px 20px;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .nav-bar {
+      margin-bottom: 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .back-btn {
+      text-decoration: none;
+      color: var(--primary);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    header {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      margin-bottom: 25px;
+    }
+    header h1 { color: #1a1a2e; margin-bottom: 8px; }
+    .instructions {
+      color: #6c757d;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+    .action-panel {
+      background: white;
+      padding: 16px 20px;
+      border-radius: 10px;
+      margin-bottom: 25px;
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .btn {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--secondary); }
+    .btn-outline { background: transparent; border: 2px solid #ccc; color: #555; }
+    .btn-outline:hover { background: #eee; }
+
+    /* Product Grid */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 25px;
+    }
+    .product-card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      border: 2px solid #e9ecef;
+      padding: 20px;
+      position: relative;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      cursor: pointer;
+    }
+    .product-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.09);
+    }
+    /* Highlight class for selected product */
+    .product-card.highlighted {
+      background: #eef2ff !important;
+      border-color: var(--primary) !important;
+      box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.25) !important;
+    }
+    .product-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .badge-in-stock { background: #d1e7dd; color: #0f5132; }
+    .badge-out-of-stock { background: #f8d7da; color: #842029; }
+    .badge-discount { background: #ffe5d9; color: #d00000; border: 1px dashed #d00000; }
+    
+    .favorite-btn {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      background: white;
+      border: 1px solid #dee2e6;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .favorite-btn.selected {
+      background: #ffe3e3;
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: scale(1.15);
+    }
+    .product-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 8px;
+    }
+    .product-category {
+      color: #8d99ae;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+    }
+    .product-price {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 14px;
+    }
+    .old-price {
+      text-decoration: line-through;
+      color: #adb5bd;
+      font-size: 0.95rem;
+      margin-right: 8px;
+      display: none;
+    }
+    /* Discount styling applied via attribute selector */
+    .product-card[data-discount="true"] .old-price {
+      display: inline-block;
+    }
+    .product-card[data-discount="true"] {
+      border-top: 4px solid var(--accent);
+    }
+    .product-details {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed #dee2e6;
+      font-size: 0.9rem;
+      color: #495057;
+      line-height: 1.5;
+      background: #fbfbfb;
+      padding: 10px;
+      border-radius: 6px;
+    }
+    .status-alert {
+      margin-top: 20px;
+      padding: 14px;
+      border-radius: 8px;
+      display: none;
+      font-weight: 600;
+    }
+    .status-alert.error {
+      background: #f8d7da;
+      color: #842029;
+      border: 1px solid #f5c2c7;
+    }
+    .status-alert.info {
+      background: #cff4fc;
+      color: #055160;
+      border: 1px solid #b6effb;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="nav-bar">
+      <a href="index.html" class="back-btn">&larr; Back to Assignment 9 Index</a>
+      <span>JavaScript & jQuery Interactive DOM</span>
+    </div>
+
+    <header>
+      <h1>Question 2: Product Highlight Feature</h1>
+      <p class="instructions">
+        <strong>Requirements:</strong> Grid of &ge;5 products. Click to highlight background, hover reveals extra specifications, clicking the heart icon toggles <code>.selected</code>, discount attribute <code>[data-discount="true"]</code> applies promotional styling, and products with <code>data-stock="0"</code> trigger an out-of-stock alert.
+      </p>
+    </header>
+
+    <div class="action-panel">
+      <button id="btnHighlightDiscounts" class="btn btn-primary">Highlight All Discounted Items</button>
+      <button id="btnClearHighlights" class="btn btn-outline">Clear All Highlights</button>
+      <span id="selectedCountDisplay" style="margin-left: auto; font-weight: 600; color: #555;">Selected: 0</span>
+    </div>
+
+    <div id="productGrid" class="product-grid">
+      <!-- Product 1 -->
+      <div class="product-card" id="prod-1" data-id="1" data-stock="15" data-discount="true" data-name="Wireless Noise-Canceling Headphones">
+        <button class="favorite-btn" title="Add to Favorites" aria-label="Favorite">&hearts;</button>
+        <span class="product-badge badge-in-stock">In Stock (15)</span>
+        <span class="product-badge badge-discount">25% OFF</span>
+        <h3 class="product-title">Wireless Noise-Canceling Headphones</h3>
+        <p class="product-category">Audio & Electronics</p>
+        <p class="product-price"><span class="old-price">$199.99</span>$149.99</p>
+        <div class="product-details">
+          <strong>Specs:</strong> 40-hour battery life, active ANC, Bluetooth 5.3, ultra-comfortable memory foam ear cushions.
+        </div>
+      </div>
+
+      <!-- Product 2 -->
+      <div class="product-card" id="prod-2" data-id="2" data-stock="0" data-discount="false" data-name="Mechanical Gaming Keyboard">
+        <button class="favorite-btn" title="Add to Favorites" aria-label="Favorite">&hearts;</button>
+        <span class="product-badge badge-out-of-stock">Out of Stock</span>
+        <h3 class="product-title">Mechanical Gaming Keyboard</h3>
+        <p class="product-category">Computer Accessories</p>
+        <p class="product-price">$89.99</p>
+        <div class="product-details">
+          <strong>Specs:</strong> Hot-swappable tactile brown switches, per-key RGB backlighting, aluminum alloy top plate.
+        </div>
+      </div>
+
+      <!-- Product 3 -->
+      <div class="product-card" id="prod-3" data-id="3" data-stock="22" data-discount="true" data-name="Ultra-Wide 4K Gaming Monitor">
+        <button class="favorite-btn" title="Add to Favorites" aria-label="Favorite">&hearts;</button>
+        <span class="product-badge badge-in-stock">In Stock (22)</span>
+        <span class="product-badge badge-discount">15% OFF</span>
+        <h3 class="product-title">Ultra-Wide 4K Gaming Monitor</h3>
+        <p class="product-category">Displays & Monitors</p>
+        <p class="product-price"><span class="old-price">$499.99</span>$424.99</p>
+        <div class="product-details">
+          <strong>Specs:</strong> 34-inch curved IPS, 144Hz refresh rate, 1ms response time, HDR400, Dual HDMI 2.1 & DisplayPort.
+        </div>
+      </div>
+
+      <!-- Product 4 -->
+      <div class="product-card" id="prod-4" data-id="4" data-stock="40" data-discount="false" data-name="Ergonomic Mesh Office Chair">
+        <button class="favorite-btn" title="Add to Favorites" aria-label="Favorite">&hearts;</button>
+        <span class="product-badge badge-in-stock">In Stock (40)</span>
+        <h3 class="product-title">Ergonomic Mesh Office Chair</h3>
+        <p class="product-category">Office & Furniture</p>
+        <p class="product-price">$229.00</p>
+        <div class="product-details">
+          <strong>Specs:</strong> Dynamic lumbar support, breathable mesh, 3D adjustable armrests, 135-degree recline tilt.
+        </div>
+      </div>
+
+      <!-- Product 5 -->
+      <div class="product-card" id="prod-5" data-id="5" data-stock="0" data-discount="true" data-name="Smart Fitness Tracker Pro">
+        <button class="favorite-btn" title="Add to Favorites" aria-label="Favorite">&hearts;</button>
+        <span class="product-badge badge-out-of-stock">Out of Stock</span>
+        <span class="product-badge badge-discount">30% OFF</span>
+        <h3 class="product-title">Smart Fitness Tracker Pro</h3>
+        <p class="product-category">Wearables</p>
+        <p class="product-price"><span class="old-price">$129.99</span>$90.99</p>
+        <div class="product-details">
+          <strong>Specs:</strong> Continuous heart rate & SpO2 tracking, AMOLED touch display, 5ATM water resistance, 10-day battery.
+        </div>
+      </div>
+
+      <!-- Product 6 -->
+      <div class="product-card" id="prod-6" data-id="6" data-stock="8" data-discount="false" data-name="Fast Wireless Charging Stand">
+        <button class="favorite-btn" title="Add to Favorites" aria-label="Favorite">&hearts;</button>
+        <span class="product-badge badge-in-stock">In Stock (8)</span>
+        <h3 class="product-title">Fast Wireless Charging Stand</h3>
+        <p class="product-category">Mobile Accessories</p>
+        <p class="product-price">$34.99</p>
+        <div class="product-details">
+          <strong>Specs:</strong> Qi-certified 15W fast charging, dual-coil design for portrait and landscape viewing, LED sleep indicator.
+        </div>
+      </div>
+    </div>
+
+    <div id="statusAlert" class="status-alert"></div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="q2_product.js"></script>
+</body>
+</html>

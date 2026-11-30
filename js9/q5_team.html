@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Q5: Team Members Directory - jQuery Traversing</title>
+  <style>
+    :root {
+      --primary: #4361ee;
+      --secondary: #3f37c9;
+      --accent: #4895ef;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 30px 20px;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .nav-bar {
+      margin-bottom: 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .back-btn {
+      text-decoration: none;
+      color: var(--primary);
+      font-weight: 600;
+    }
+    header {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      margin-bottom: 25px;
+    }
+    header h1 { margin-bottom: 8px; color: #0f172a; }
+    .instructions {
+      color: #64748b;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .controls-panel {
+      background: white;
+      padding: 18px 24px;
+      border-radius: 12px;
+      margin-bottom: 25px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    }
+    .btn {
+      padding: 9px 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--secondary); }
+    .btn-secondary { background: #e2e8f0; color: #334155; }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .status-msg {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #2563eb;
+      margin-left: auto;
+    }
+
+    /* Department Sections */
+    .department {
+      background: white;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      margin-bottom: 25px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+      transition: all 0.3s;
+    }
+    .dept-header {
+      background: #f1f5f9;
+      padding: 16px 22px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #0f172a;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+      transition: background 0.2s;
+    }
+    .dept-header:hover {
+      background: #e2e8f0;
+    }
+    .dept-body {
+      padding: 20px 22px;
+    }
+
+    /* Manager Card */
+    .manager-card {
+      background: #f8fafc;
+      border-left: 5px solid var(--primary);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.2s;
+    }
+    .manager-card:hover {
+      background: #eef2ff;
+    }
+    .manager-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1e293b;
+    }
+    .manager-role {
+      font-size: 0.85rem;
+      color: #64748b;
+      margin-top: 3px;
+    }
+    .collapse-team-btn {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      background: white;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    /* Reports List */
+    .reports-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 15px;
+      padding-left: 15px;
+    }
+    .employee-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      position: relative;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .employee-card:hover {
+      border-color: #94a3b8;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+    .emp-summary h4 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .emp-summary p {
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+    .contact-info {
+      display: none; /* Revealed via .next() on hover of emp-summary */
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 0.8rem;
+      color: #334155;
+      background: #f8fafc;
+      padding: 8px;
+      border-radius: 6px;
+    }
+
+    /* Traversal Highlight Classes */
+    .highlight-reports {
+      background: #e0f2fe !important;
+      border-color: #0284c7 !important;
+      transform: scale(1.02);
+    }
+    .highlight-siblings {
+      background: #fef3c7 !important;
+      border-color: #f59e0b !important;
+      transform: scale(1.02);
+    }
+    .highlight-dept-members {
+      background: #f0fdf4 !important;
+      border-color: #22c55e !important;
+    }
+    .selected-emp {
+      border: 2px solid #ef4444 !important;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="nav-bar">
+      <a href="index.html" class="back-btn">&larr; Back to Assignment 9 Index</a>
+      <span>JavaScript & jQuery Interactive DOM</span>
+    </div>
+
+    <header>
+      <h1>Question 5: Team Members Directory (Traversing)</h1>
+      <p class="instructions">
+        <strong>Requirements:</strong> Hierarchical directory.
+        <br>1. Click manager &rarr; highlights direct reports.
+        <br>2. Hover employee header &rarr; shows contact info via <code>.next()</code>.
+        <br>3. Click department title &rarr; changes members' background via <code>.children()</code>.
+        <br>4. Select employee &rarr; highlights siblings via <code>.siblings()</code>.
+        <br>5. Click "Collapse Team" &rarr; toggles reports visibility using <code>.parent()</code> and <code>.find()</code>.
+      </p>
+    </header>
+
+    <div class="controls-panel">
+      <button id="btnHighlightRandomSiblings" class="btn btn-primary">Select Random Employee & Highlight Siblings (.siblings())</button>
+      <button id="btnResetHighlights" class="btn btn-secondary">Reset All Highlights</button>
+      <span id="traversalStatus" class="status-msg">Click a manager or department to test traversal</span>
+    </div>
+
+    <div id="teamDirectory">
+      <!-- Department 1: Engineering -->
+      <div class="department" id="dept-engineering">
+        <div class="dept-header">
+          <span>⚙️ Engineering Department</span>
+          <span style="font-size: 0.85rem; font-weight: normal; color: #64748b;">(Click header to highlight members via .children())</span>
+        </div>
+        <div class="dept-body">
+          <div class="manager-card" data-manager="Sarah Jenkins">
+            <div>
+              <div class="manager-title">Sarah Jenkins</div>
+              <div class="manager-role">VP of Engineering (Click to highlight reports)</div>
+            </div>
+            <button class="collapse-team-btn">Toggle Team (.parent() + .find())</button>
+          </div>
+          <div class="reports-list">
+            <div class="employee-card" data-name="Alex Chen">
+              <div class="emp-summary">
+                <h4>Alex Chen</h4>
+                <p>Senior Full-Stack Lead</p>
+              </div>
+              <div class="contact-info">
+                📧 alex.chen@example.com<br>📞 Ext: 1042<br>📍 San Francisco, CA
+              </div>
+            </div>
+
+            <div class="employee-card" data-name="Maria Rodriguez">
+              <div class="emp-summary">
+                <h4>Maria Rodriguez</h4>
+                <p>DevOps & Cloud Architect</p>
+              </div>
+              <div class="contact-info">
+                📧 maria.r@example.com<br>📞 Ext: 1045<br>📍 Austin, TX
+              </div>
+            </div>
+
+            <div class="employee-card" data-name="Devon Patel">
+              <div class="emp-summary">
+                <h4>Devon Patel</h4>
+                <p>Frontend Engineer</p>
+              </div>
+              <div class="contact-info">
+                📧 devon.p@example.com<br>📞 Ext: 1048<br>📍 Seattle, WA
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Department 2: Product & Design -->
+      <div class="department" id="dept-design">
+        <div class="dept-header">
+          <span>🎨 Product & Design Department</span>
+          <span style="font-size: 0.85rem; font-weight: normal; color: #64748b;">(Click header to highlight members via .children())</span>
+        </div>
+        <div class="dept-body">
+          <div class="manager-card" data-manager="Michael Chang">
+            <div>
+              <div class="manager-title">Michael Chang</div>
+              <div class="manager-role">Head of Product (Click to highlight reports)</div>
+            </div>
+            <button class="collapse-team-btn">Toggle Team (.parent() + .find())</button>
+          </div>
+          <div class="reports-list">
+            <div class="employee-card" data-name="Emma Watson">
+              <div class="emp-summary">
+                <h4>Emma Watson</h4>
+                <p>Lead UI/UX Designer</p>
+              </div>
+              <div class="contact-info">
+                📧 emma.w@example.com<br>📞 Ext: 2011<br>📍 New York, NY
+              </div>
+            </div>
+
+            <div class="employee-card" data-name="Lucas Silva">
+              <div class="emp-summary">
+                <h4>Lucas Silva</h4>
+                <p>Product Researcher</p>
+              </div>
+              <div class="contact-info">
+                📧 lucas.s@example.com<br>📞 Ext: 2014<br>📍 Boston, MA
+              </div>
+            </div>
+
+            <div class="employee-card" data-name="Aisha Khan">
+              <div class="emp-summary">
+                <h4>Aisha Khan</h4>
+                <p>Design Systems Engineer</p>
+              </div>
+              <div class="contact-info">
+                📧 aisha.k@example.com<br>📞 Ext: 2018<br>📍 Chicago, IL
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="q5_team.js"></script>
+</body>
+</html>

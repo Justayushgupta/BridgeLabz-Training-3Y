@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assignment 9: jQuery DOM Manipulation & Events - Solutions Portal</title>
+  <style>
+    :root {
+      --primary: #4361ee;
+      --secondary: #3f37c9;
+      --success: #10b981;
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 40px 20px;
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+      padding-bottom: 30px;
+      border-bottom: 1px solid var(--border);
+    }
+    header h1 {
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #60a5fa, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    header p {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(96, 165, 250, 0.15);
+      color: #60a5fa;
+      border: 1px solid rgba(96, 165, 250, 0.3);
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 15px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 25px;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: #60a5fa;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    }
+    .card-num {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #a78bfa;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+    .card-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 12px;
+    }
+    .card-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      flex: 1;
+    }
+    .tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .tag {
+      background: #0f172a;
+      color: #94a3b8;
+      border: 1px solid #334155;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-family: monospace;
+    }
+    .btn-launch {
+      display: inline-block;
+      text-align: center;
+      background: #4361ee;
+      color: white;
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: background 0.2s;
+    }
+    .btn-launch:hover {
+      background: #3f37c9;
+    }
+    footer {
+      text-align: center;
+      margin-top: 50px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+      padding-top: 25px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge">BridgeLabz Training • Assignment 9 (Lec 27-29)</span>
+      <h1>jQuery DOM Manipulation & Events Portal</h1>
+      <p>Interactive, real-world solutions demonstrating jQuery selectors, animations, event delegation, DOM traversal, and client-side validation.</p>
+    </header>
+
+    <div class="grid">
+      <!-- Q1 -->
+      <div class="card">
+        <span class="card-num">Question 1</span>
+        <h2 class="card-title">Welcome Page Greeting</h2>
+        <p class="card-desc">Personalized time-based greeting, motivational quotes rotation, visibility toggling, and interactive click alerts.</p>
+        <div class="tags">
+          <span class="tag">$(document).ready</span>
+          <span class="tag">.text()</span>
+          <span class="tag">.toggle()</span>
+          <span class="tag">.on('click')</span>
+        </div>
+        <a href="q1_welcome.html" class="btn-launch">Launch Q1 Demo &rarr;</a>
+      </div>
+
+      <!-- Q2 -->
+      <div class="card">
+        <span class="card-num">Question 2</span>
+        <h2 class="card-title">Product Highlight Feature</h2>
+        <p class="card-desc">E-commerce grid of &ge;5 items, click card highlighting, hover specs slide, favorite toggle, discount attribute selector, and out-of-stock check.</p>
+        <div class="tags">
+          <span class="tag">[data-discount]</span>
+          <span class="tag">.slideDown()</span>
+          <span class="tag">.toggleClass()</span>
+          <span class="tag">.data()</span>
+        </div>
+        <a href="q2_product.html" class="btn-launch">Launch Q2 Demo &rarr;</a>
+      </div>
+
+      <!-- Q3 -->
+      <div class="card">
+        <span class="card-num">Question 3</span>
+        <h2 class="card-title">Interactive FAQ Section</h2>
+        <p class="card-desc">Expand/collapse accordion with .slideToggle(), hover color styling, dblclick collapse-all, and input focus/blur parent traversal.</p>
+        <div class="tags">
+          <span class="tag">.slideToggle()</span>
+          <span class="tag">.hover()</span>
+          <span class="tag">.dblclick()</span>
+          <span class="tag">.closest()</span>
+        </div>
+        <a href="q3_faq.html" class="btn-launch">Launch Q3 Demo &rarr;</a>
+      </div>
+
+      <!-- Q4 -->
+      <div class="card">
+        <span class="card-num">Question 4</span>
+        <h2 class="card-title">Special Offer Banner</h2>
+        <p class="card-desc">Hide/Show, Slide Up/Down, Fade In/Out animations with automatic 5-second slide rotation using .fadeIn() and .fadeOut().</p>
+        <div class="tags">
+          <span class="tag">.fadeIn()</span>
+          <span class="tag">.fadeOut()</span>
+          <span class="tag">.slideToggle()</span>
+          <span class="tag">setInterval</span>
+        </div>
+        <a href="q4_banner.html" class="btn-launch">Launch Q4 Demo &rarr;</a>
+      </div>
+
+      <!-- Q5 -->
+      <div class="card">
+        <span class="card-num">Question 5</span>
+        <h2 class="card-title">Team Members Directory</h2>
+        <p class="card-desc">Hierarchical tree traversal: manager direct reports, employee contact via .next(), department styling via .children(), and sibling highlights.</p>
+        <div class="tags">
+          <span class="tag">.children()</span>
+          <span class="tag">.parent()</span>
+          <span class="tag">.find()</span>
+          <span class="tag">.siblings()</span>
+          <span class="tag">.next()</span>
+        </div>
+        <a href="q5_team.html" class="btn-launch">Launch Q5 Demo &rarr;</a>
+      </div>
+
+      <!-- Q6 -->
+      <div class="card">
+        <span class="card-num">Question 6</span>
+        <h2 class="card-title">Event Subscription Panel</h2>
+        <p class="card-desc">Dynamic topic creation, event binding via .on(), unsubscription and listener detachment via .off(), and live activity log feed.</p>
+        <div class="tags">
+          <span class="tag">.on()</span>
+          <span class="tag">.off()</span>
+          <span class="tag">.trigger()</span>
+          <span class="tag">event delegation</span>
+        </div>
+        <a href="q6_subscription.html" class="btn-launch">Launch Q6 Demo &rarr;</a>
+      </div>
+
+      <!-- Q7 -->
+      <div class="card">
+        <span class="card-num">Question 7</span>
+        <h2 class="card-title">Search Courses Feature</h2>
+        <p class="card-desc">Real-time instant course filtering on .keyup(), regex match highlighting with .css(), dynamic match count, and reset button.</p>
+        <div class="tags">
+          <span class="tag">.keyup()</span>
+          <span class="tag">.filter()</span>
+          <span class="tag">.css()</span>
+          <span class="tag">highlight match</span>
+        </div>
+        <a href="q7_courses.html" class="btn-launch">Launch Q7 Demo &rarr;</a>
+      </div>
+
+      <!-- Q8 -->
+      <div class="card">
+        <span class="card-num">Question 8</span>
+        <h2 class="card-title">Dynamic Blog Post Manager</h2>
+        <p class="card-desc">Admin feed manager demonstrating DOM insertion: .append() for new posts, .prepend() for featured posts, .remove(), and .before() / .after() tags.</p>
+        <div class="tags">
+          <span class="tag">.append()</span>
+          <span class="tag">.prepend()</span>
+          <span class="tag">.remove()</span>
+          <span class="tag">.before() / .after()</span>
+        </div>
+        <a href="q8_blog.html" class="btn-launch">Launch Q8 Demo &rarr;</a>
+      </div>
+
+      <!-- Q9 -->
+      <div class="card">
+        <span class="card-num">Question 9</span>
+        <h2 class="card-title">Multi-jQuery Support Widget</h2>
+        <p class="card-desc">Dual jQuery version coordination using jQuery.noConflict(true). v1 powers the carousel and highlights; v2 powers modal dialogs and tooltips.</p>
+        <div class="tags">
+          <span class="tag">jQuery.noConflict(true)</span>
+          <span class="tag">multi-version</span>
+          <span class="tag">modal dialog</span>
+          <span class="tag">tooltip</span>
+        </div>
+        <a href="q9_multijquery.html" class="btn-launch">Launch Q9 Demo &rarr;</a>
+      </div>
+
+      <!-- Q10 -->
+      <div class="card">
+        <span class="card-num">Question 10</span>
+        <h2 class="card-title">Registration Form Validation</h2>
+        <p class="card-desc">Client-side validation with real-time feedback, regex checks, email uniqueness check against database, dynamic red borders, and DOM insertion.</p>
+        <div class="tags">
+          <span class="tag">client validation</span>
+          <span class="tag">uniqueness check</span>
+          <span class="tag">.css()</span>
+          <span class="tag">.submit()</span>
+        </div>
+        <a href="q10_validation.html" class="btn-launch">Launch Q10 Demo &rarr;</a>
+      </div>
+    </div>
+
+    <footer>
+      <p>BridgeLabz Training 3Y • Assignment 9: Lec 27-29 jQuery DOM & Events Assignment</p>
+    </footer>
+  </div>
+</body>
+</html>

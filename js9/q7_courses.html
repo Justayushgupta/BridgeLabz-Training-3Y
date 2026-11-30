@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Q7: Search Courses Feature - jQuery Real-Time Filtering</title>
+  <style>
+    :root {
+      --primary: #4361ee;
+      --secondary: #3f37c9;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --border: #e2e8f0;
+      --highlight: #fef08a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 30px 20px;
+    }
+    .container {
+      max-width: 950px;
+      margin: 0 auto;
+    }
+    .nav-bar {
+      margin-bottom: 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .back-btn {
+      text-decoration: none;
+      color: var(--primary);
+      font-weight: 600;
+    }
+    header {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      margin-bottom: 25px;
+    }
+    header h1 { margin-bottom: 8px; color: #0f172a; }
+    .instructions {
+      color: #64748b;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    /* Search Bar Panel */
+    .search-panel {
+      background: white;
+      padding: 20px 24px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      margin-bottom: 25px;
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .search-wrapper {
+      position: relative;
+      flex: 1;
+      min-width: 280px;
+    }
+    .search-input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.2s;
+    }
+    .search-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .btn {
+      padding: 11px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: all 0.2s;
+    }
+    .btn-outline { background: #f1f5f9; color: #475569; }
+    .btn-outline:hover { background: #e2e8f0; }
+
+    .search-meta {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      color: #64748b;
+      margin-top: 5px;
+    }
+    .match-count {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* Course Grid */
+    .courses-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .course-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .course-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    }
+    .course-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      width: fit-content;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+    .course-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+    .course-desc {
+      font-size: 0.9rem;
+      color: #475569;
+      line-height: 1.5;
+      margin-bottom: 15px;
+      flex: 1;
+    }
+    .course-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: #64748b;
+      border-top: 1px solid #f1f5f9;
+      padding-top: 12px;
+    }
+    .course-instructor { font-weight: 600; color: #334155; }
+    .course-duration { background: #f8fafc; padding: 3px 8px; border-radius: 4px; }
+
+    /* Highlight style */
+    .highlight-match {
+      background-color: var(--highlight);
+      font-weight: 700;
+      padding: 1px 3px;
+      border-radius: 3px;
+    }
+
+    .no-results {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px;
+      background: white;
+      border-radius: 12px;
+      display: none;
+      color: #64748b;
+      font-size: 1.1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="nav-bar">
+      <a href="index.html" class="back-btn">&larr; Back to Assignment 9 Index</a>
+      <span>JavaScript & jQuery Interactive DOM</span>
+    </div>
+
+    <header>
+      <h1>Question 7: Search Courses Feature</h1>
+      <p class="instructions">
+        <strong>Requirements:</strong> &ge;5 courses. Real-time search via <code>.keyup()</code>; highlight matched text using <code>.css()</code> / highlight tags; toggle visibility of non-matching courses; dynamic count of matches; clear search button resets list.
+      </p>
+    </header>
+
+    <div class="search-panel">
+      <div class="search-wrapper">
+        <input type="text" id="courseSearchInput" class="search-input" placeholder="Type course title, instructor, or keywords to filter in real-time...">
+      </div>
+      <button id="btnClearSearch" class="btn btn-outline">Clear Search</button>
+
+      <div class="search-meta">
+        <span id="matchCountText">Showing <span id="visibleCount" class="match-count">6</span> of <span id="totalCount">6</span> courses</span>
+        <span id="filterKeywordText" style="font-style: italic;"></span>
+      </div>
+    </div>
+
+    <div id="coursesContainer" class="courses-grid">
+      <!-- Course 1 -->
+      <div class="course-card" data-tags="javascript frontend web es6 dom">
+        <span class="course-badge">Frontend Dev</span>
+        <h3 class="course-title">Modern JavaScript from Scratch</h3>
+        <p class="course-desc">Master ES6+ syntax, asynchronous promises, closures, prototypes, event delegation, and interactive DOM manipulation.</p>
+        <div class="course-footer">
+          <span class="course-instructor">Dr. Angela Davis</span>
+          <span class="course-duration">8 Weeks</span>
+        </div>
+      </div>
+
+      <!-- Course 2 -->
+      <div class="course-card" data-tags="react frontend ui components hooks">
+        <span class="course-badge">Frameworks</span>
+        <h3 class="course-title">React & Redux Masterclass</h3>
+        <p class="course-desc">Build scalable single-page web applications with React Hooks, Context API, state management, and SSR principles.</p>
+        <div class="course-footer">
+          <span class="course-instructor">Marcus Reynolds</span>
+          <span class="course-duration">10 Weeks</span>
+        </div>
+      </div>
+
+      <!-- Course 3 -->
+      <div class="course-card" data-tags="nodejs backend express apis server">
+        <span class="course-badge">Backend Dev</span>
+        <h3 class="course-title">Node.js & Express RESTful APIs</h3>
+        <p class="course-desc">Design robust microservices, JWT authentication, MongoDB schemas, PostgreSQL transactions, and automated API endpoints.</p>
+        <div class="course-footer">
+          <span class="course-instructor">Sarah Jenkins</span>
+          <span class="course-duration">6 Weeks</span>
+        </div>
+      </div>
+
+      <!-- Course 4 -->
+      <div class="course-card" data-tags="python data science machine learning ai">
+        <span class="course-badge">AI & Data</span>
+        <h3 class="course-title">Python for Data Science & AI</h3>
+        <p class="course-desc">Explore NumPy, Pandas data pipelines, exploratory data visualization, and applied machine learning regression models.</p>
+        <div class="course-footer">
+          <span class="course-instructor">Prof. Kenji Sato</span>
+          <span class="course-duration">12 Weeks</span>
+        </div>
+      </div>
+
+      <!-- Course 5 -->
+      <div class="course-card" data-tags="cloud devops docker kubernetes aws">
+        <span class="course-badge">DevOps & Cloud</span>
+        <h3 class="course-title">Cloud Infrastructure & Kubernetes</h3>
+        <p class="course-desc">Deploy containerized production workloads across AWS, configure CI/CD pipelines with GitHub Actions, and helm charts.</p>
+        <div class="course-footer">
+          <span class="course-instructor">Elena Rostova</span>
+          <span class="course-duration">7 Weeks</span>
+        </div>
+      </div>
+
+      <!-- Course 6 -->
+      <div class="course-card" data-tags="database sql postgresql data optimization">
+        <span class="course-badge">Database Design</span>
+        <h3 class="course-title">Relational Database Architecture & SQL</h3>
+        <p class="course-desc">Comprehensive database design, normalization, query optimization, indexing strategies, and high-concurrency transactions.</p>
+        <div class="course-footer">
+          <span class="course-instructor">Robert Vance</span>
+          <span class="course-duration">5 Weeks</span>
+        </div>
+      </div>
+
+      <!-- No Results Card -->
+      <div id="noResults" class="no-results">
+        🔍 No matching courses found. Try searching for "JavaScript", "Python", "Cloud", or "React".
+      </div>
+    </div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="q7_courses.js"></script>
+</body>
+</html>

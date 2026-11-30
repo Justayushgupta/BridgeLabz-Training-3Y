@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Q10: Registration Form Validation - jQuery</title>
+  <style>
+    :root {
+      --primary: #4361ee;
+      --secondary: #3f37c9;
+      --success: #10b981;
+      --error: #ef4444;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 30px 20px;
+    }
+    .container {
+      max-width: 950px;
+      margin: 0 auto;
+    }
+    .nav-bar {
+      margin-bottom: 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .back-btn {
+      text-decoration: none;
+      color: var(--primary);
+      font-weight: 600;
+    }
+    header {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      margin-bottom: 25px;
+    }
+    header h1 { margin-bottom: 8px; color: #0f172a; }
+    .instructions {
+      color: #64748b;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    /* Main Layout */
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 25px;
+    }
+    @media (max-width: 800px) {
+      .content-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Form Card */
+    .form-card {
+      background: white;
+      padding: 26px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+    }
+    .form-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f1f5f9;
+    }
+    .form-group {
+      margin-bottom: 18px;
+    }
+    .form-label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    .form-input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .error-msg {
+      font-size: 0.8rem;
+      color: var(--error);
+      margin-top: 5px;
+      display: none;
+      font-weight: 500;
+    }
+    .btn-submit {
+      width: 100%;
+      background: var(--primary);
+      color: white;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-submit:hover { background: var(--secondary); }
+
+    /* Registered Users List */
+    .users-card {
+      background: white;
+      padding: 26px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+      display: flex;
+      flex-direction: column;
+    }
+    .users-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 420px;
+      overflow-y: auto;
+    }
+    .user-item {
+      padding: 12px 14px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.2s;
+    }
+    .user-item.newly-added {
+      background: #ecfdf5;
+      border-color: #10b981;
+    }
+    .user-info h4 { font-size: 0.95rem; color: #0f172a; margin-bottom: 2px; }
+    .user-info p { font-size: 0.8rem; color: #64748b; }
+
+    /* Alert Banner */
+    .alert-banner {
+      padding: 14px;
+      border-radius: 8px;
+      margin-top: 15px;
+      display: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .alert-banner.success {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="nav-bar">
+      <a href="index.html" class="back-btn">&larr; Back to Assignment 9 Index</a>
+      <span>JavaScript & jQuery Interactive DOM</span>
+    </div>
+
+    <header>
+      <h1>Question 10: Registration Form Validation</h1>
+      <p class="instructions">
+        <strong>Requirements:</strong> Client-side validation:
+        <br>• Name cannot be empty.
+        <br>• Email must be valid format AND unique (cannot exist in registered list).
+        <br>• Password must be &ge;8 characters.
+        <br>• Dynamic red border applied via <code>.css()</code> on invalid fields.
+        <br>• Success message and instant addition of new user on valid submission.
+      </p>
+    </header>
+
+    <div class="content-grid">
+      <!-- Registration Form -->
+      <div class="form-card">
+        <h2 class="form-title">Create Account</h2>
+        <form id="registrationForm" novalidate>
+          <div class="form-group">
+            <label for="fullName" class="form-label">Full Name *</label>
+            <input type="text" id="fullName" class="form-input" placeholder="e.g. John Doe">
+            <div id="nameError" class="error-msg">Full Name is required and cannot be empty.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="email" class="form-label">Email Address *</label>
+            <input type="email" id="email" class="form-input" placeholder="e.g. john@example.com">
+            <div id="emailError" class="error-msg">Please enter a valid, unique email address.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="password" class="form-label">Password (&ge;8 chars) *</label>
+            <input type="password" id="password" class="form-input" placeholder="At least 8 characters">
+            <div id="passwordError" class="error-msg">Password must be at least 8 characters long.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="confirmPassword" class="form-label">Confirm Password *</label>
+            <input type="password" id="confirmPassword" class="form-input" placeholder="Re-enter your password">
+            <div id="confirmError" class="error-msg">Passwords do not match.</div>
+          </div>
+
+          <button type="submit" id="btnSubmitForm" class="btn-submit">Register Account</button>
+        </form>
+
+        <div id="successBanner" class="alert-banner success"></div>
+      </div>
+
+      <!-- Existing Registered Users -->
+      <div class="users-card">
+        <h2 class="form-title">Registered Users Database (<span id="userCount">3</span>)</h2>
+        <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 15px;">
+          The email uniqueness validator checks against this database in real time.
+        </p>
+
+        <div id="registeredUsersList" class="users-list">
+          <div class="user-item" data-email="alice@tech.org">
+            <div class="user-info">
+              <h4>Alice Johnson</h4>
+              <p>alice@tech.org</p>
+            </div>
+            <span style="font-size: 0.75rem; color: #10b981; font-weight: 700;">Verified</span>
+          </div>
+
+          <div class="user-item" data-email="bob.builder@gmail.com">
+            <div class="user-info">
+              <h4>Bob Builder</h4>
+              <p>bob.builder@gmail.com</p>
+            </div>
+            <span style="font-size: 0.75rem; color: #10b981; font-weight: 700;">Verified</span>
+          </div>
+
+          <div class="user-item" data-email="carol@design.co">
+            <div class="user-info">
+              <h4>Carol Martinez</h4>
+              <p>carol@design.co</p>
+            </div>
+            <span style="font-size: 0.75rem; color: #10b981; font-weight: 700;">Verified</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="q10_validation.js"></script>
+</body>
+</html>

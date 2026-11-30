@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Q8: Dynamic Blog Post Manager - jQuery DOM Insertion</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --secondary: #1d4ed8;
+      --accent: #f59e0b;
+      --danger: #dc2626;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 30px 20px;
+    }
+    .container {
+      max-width: 950px;
+      margin: 0 auto;
+    }
+    .nav-bar {
+      margin-bottom: 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .back-btn {
+      text-decoration: none;
+      color: var(--primary);
+      font-weight: 600;
+    }
+    header {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      margin-bottom: 25px;
+    }
+    header h1 { margin-bottom: 8px; color: #0f172a; }
+    .instructions {
+      color: #64748b;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    /* Admin Toolbar */
+    .admin-panel {
+      background: white;
+      padding: 20px 24px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      margin-bottom: 25px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 2fr 3fr;
+      gap: 12px;
+    }
+    @media (max-width: 700px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+    .input-field {
+      padding: 10px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .input-field:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .actions-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn {
+      padding: 9px 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--secondary); }
+    .btn-amber { background: #d97706; color: white; }
+    .btn-amber:hover { background: #b45309; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-outline { background: #f1f5f9; color: #475569; }
+    .btn-outline:hover { background: #e2e8f0; }
+
+    /* Keyword highlight bar */
+    .keyword-bar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Blog Feed */
+    .blog-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .blog-post {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      position: relative;
+      transition: all 0.25s ease;
+    }
+    .blog-post.featured {
+      border-left: 6px solid #d97706;
+      background: #fffbeb;
+    }
+    .blog-post.highlighted-post {
+      border: 2px solid #3b82f6 !important;
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15) !important;
+      background: #eff6ff !important;
+    }
+    .post-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+    .post-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .post-meta {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-bottom: 12px;
+    }
+    .post-body {
+      font-size: 0.95rem;
+      color: #334155;
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+    .post-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .tag {
+      background: #e2e8f0;
+      color: #334155;
+      padding: 3px 10px;
+      border-radius: 14px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .tag-featured {
+      background: #fde68a;
+      color: #92400e;
+    }
+    .tag-inserted-before {
+      background: #cff4fc;
+      color: #055160;
+    }
+    .tag-inserted-after {
+      background: #d1e7dd;
+      color: #0f5132;
+    }
+    .post-actions {
+      display: flex;
+      gap: 8px;
+      border-top: 1px solid #f1f5f9;
+      padding-top: 10px;
+    }
+    .btn-sm {
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="nav-bar">
+      <a href="index.html" class="back-btn">&larr; Back to Assignment 9 Index</a>
+      <span>JavaScript & jQuery Interactive DOM</span>
+    </div>
+
+    <header>
+      <h1>Question 8: Dynamic Blog Post Manager</h1>
+      <p class="instructions">
+        <strong>Requirements:</strong> Admin panel with blog posts:
+        <br>1. "Add New Post" appends (<code>.append()</code>).
+        <br>2. "Prepend Featured Post" prepends (<code>.prepend()</code>).
+        <br>3. "Remove Last Post" deletes the last item (<code>.last().remove()</code>).
+        <br>4. Add tags dynamically using <code>.before()</code> and <code>.after()</code>.
+        <br>5. Highlight posts matching specific keywords dynamically.
+      </p>
+    </header>
+
+    <div class="admin-panel">
+      <div class="form-row">
+        <input type="text" id="postTitleInput" class="input-field" placeholder="Enter post headline / title...">
+        <input type="text" id="postBodyInput" class="input-field" placeholder="Enter post content or summary...">
+      </div>
+
+      <div class="actions-row">
+        <button id="btnAppendPost" class="btn btn-primary">➕ Add New Post (.append())</button>
+        <button id="btnPrependPost" class="btn btn-amber">⭐ Prepend Featured Post (.prepend())</button>
+        <button id="btnRemoveLastPost" class="btn btn-danger">🗑️ Remove Last Post (.remove())</button>
+        <button id="btnAddTagsEverywhere" class="btn btn-outline">🏷️ Insert Tags (.before() / .after())</button>
+      </div>
+
+      <div class="keyword-bar">
+        <span style="font-weight: 600; font-size: 0.9rem; color: #475569;">Highlight Keyword:</span>
+        <input type="text" id="keywordFilterInput" class="input-field" style="max-width: 260px;" placeholder="e.g. JavaScript, Architecture, Design...">
+        <button id="btnHighlightKeyword" class="btn btn-primary btn-sm">Highlight Matching</button>
+        <button id="btnClearHighlight" class="btn btn-outline btn-sm">Clear Highlights</button>
+        <span id="highlightCountText" style="font-size: 0.85rem; color: #64748b; margin-left: auto;"></span>
+      </div>
+    </div>
+
+    <div id="blogFeed" class="blog-feed">
+      <!-- Post 1 -->
+      <div class="blog-post" id="post-1">
+        <div class="post-header">
+          <h2 class="post-title">Understanding Modern JavaScript Architecture</h2>
+        </div>
+        <div class="post-meta">Published by Team Editorial • 2 hours ago</div>
+        <p class="post-body">JavaScript has evolved with modular architectures, functional paradigms, and performant asynchronous execution pipelines.</p>
+        <div class="post-tags">
+          <span class="tag">#JavaScript</span>
+          <span class="tag">#Architecture</span>
+        </div>
+        <div class="post-actions">
+          <button class="btn btn-outline btn-sm btn-add-tag-before">Insert Tag Before (.before())</button>
+          <button class="btn btn-outline btn-sm btn-add-tag-after">Insert Tag After (.after())</button>
+          <button class="btn btn-danger btn-sm btn-delete-this">Delete</button>
+        </div>
+      </div>
+
+      <!-- Post 2 -->
+      <div class="blog-post" id="post-2">
+        <div class="post-header">
+          <h2 class="post-title">Design Systems for Enterprise Web Apps</h2>
+        </div>
+        <div class="post-meta">Published by Design Guild • 5 hours ago</div>
+        <p class="post-body">Building unified tokens, accessible UI components, and consistent design language across enterprise digital products.</p>
+        <div class="post-tags">
+          <span class="tag">#Design</span>
+          <span class="tag">#UI</span>
+        </div>
+        <div class="post-actions">
+          <button class="btn btn-outline btn-sm btn-add-tag-before">Insert Tag Before (.before())</button>
+          <button class="btn btn-outline btn-sm btn-add-tag-after">Insert Tag After (.after())</button>
+          <button class="btn btn-danger btn-sm btn-delete-this">Delete</button>
+        </div>
+      </div>
+
+      <!-- Post 3 -->
+      <div class="blog-post" id="post-3">
+        <div class="post-header">
+          <h2 class="post-title">Optimizing High-Throughput REST Endpoints</h2>
+        </div>
+        <div class="post-meta">Published by Cloud Architecture • 1 day ago</div>
+        <p class="post-body">Techniques for caching, indexing queries, rate limiting, and tuning asynchronous event loops in web services.</p>
+        <div class="post-tags">
+          <span class="tag">#Performance</span>
+          <span class="tag">#Backend</span>
+        </div>
+        <div class="post-actions">
+          <button class="btn btn-outline btn-sm btn-add-tag-before">Insert Tag Before (.before())</button>
+          <button class="btn btn-outline btn-sm btn-add-tag-after">Insert Tag After (.after())</button>
+          <button class="btn btn-danger btn-sm btn-delete-this">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="q8_blog.js"></script>
+</body>
+</html>

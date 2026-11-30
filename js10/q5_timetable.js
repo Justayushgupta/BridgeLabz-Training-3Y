@@ -13,9 +13,11 @@ const localFallbackTimetable = [
   { id: 7, day: "Friday", subject: "Web Architectures & Full-Stack Development", faculty: "Prof. Tim Berners-Lee", time: "10:00 AM - 11:30 AM", room: "WEB-201" }
 ];
 
-document.addEventListener('DOMContentLoaded', () => {
-  initTimetableViewer();
-});
+if (typeof document !== 'undefined') {
+  document.addEventListener('DOMContentLoaded', () => {
+    initTimetableViewer();
+  });
+}
 
 function initTimetableViewer() {
   const API_URL = 'http://localhost:3005/timetable';

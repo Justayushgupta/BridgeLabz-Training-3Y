@@ -11,9 +11,11 @@ const localFallbackUsers = [
   { id: 5, name: "Evan Wright", email: "evan@gmail.com", role: "Security Engineer" }
 ];
 
-document.addEventListener('DOMContentLoaded', () => {
-  initRegistrationFlow();
-});
+if (typeof document !== 'undefined') {
+  document.addEventListener('DOMContentLoaded', () => {
+    initRegistrationFlow();
+  });
+}
 
 function initRegistrationFlow() {
   const API_URL = 'http://localhost:3006/users';

@@ -12,9 +12,11 @@ const localFallbackEmployees = [
   { id: 6, name: "James Wilson", department: "Security", role: "Cybersecurity Analyst", status: "active" }
 ];
 
-document.addEventListener('DOMContentLoaded', () => {
-  initEmployeeDashboard();
-});
+if (typeof document !== 'undefined') {
+  document.addEventListener('DOMContentLoaded', () => {
+    initEmployeeDashboard();
+  });
+}
 
 function initEmployeeDashboard() {
   const API_URL = 'http://localhost:3002/employees';

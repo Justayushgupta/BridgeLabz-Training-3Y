@@ -12,9 +12,11 @@ const localFallbackTasks = [
   { id: 6, title: "Review accessibility and color contrast compliance", priority: "Low", completed: true }
 ];
 
-$(document).ready(function () {
-  initTaskManager();
-});
+if (typeof $ !== 'undefined' && typeof document !== 'undefined') {
+  $(document).ready(function () {
+    initTaskManager();
+  });
+}
 
 function initTaskManager() {
   const BASE_URL = 'http://localhost:3003/tasks';

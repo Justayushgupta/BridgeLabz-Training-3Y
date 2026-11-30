@@ -13,9 +13,11 @@ const localFallbackProducts = [
   { id: 6, name: "Samsung Galaxy Watch 6 Classic", price: 299.99, category: "Wearables", image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=300&q=80" }
 ];
 
-$(document).ready(function () {
-  initLiveSearch();
-});
+if (typeof $ !== 'undefined' && typeof document !== 'undefined') {
+  $(document).ready(function () {
+    initLiveSearch();
+  });
+}
 
 function initLiveSearch() {
   const API_URL = 'http://localhost:3001/products';

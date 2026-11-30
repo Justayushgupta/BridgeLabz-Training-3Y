@@ -28,9 +28,11 @@ const localFallbackDashboard = {
   ]
 };
 
-document.addEventListener('DOMContentLoaded', () => {
-  initDashboard();
-});
+if (typeof document !== 'undefined') {
+  document.addEventListener('DOMContentLoaded', () => {
+    initDashboard();
+  });
+}
 
 function initDashboard() {
   const BASE_URL = 'http://localhost:3004';
